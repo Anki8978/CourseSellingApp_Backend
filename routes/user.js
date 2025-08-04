@@ -1,10 +1,11 @@
 const {Router} = require("express");
-const {userModel} = require("../db");
+const {userModel, purchaseModel} = require("../db");
 const userRouter = Router(); 
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 require("dotenv").config();
 const JWT_SECRET = process.env.JWT_SECRET;
+const { userMiddleware } = require("../Middleware/user");
 
 userRouter.post("/signup",async function(req,res){
     const { email, password, firstName, lastName } = req.body;//destructuring req.body
@@ -54,9 +55,13 @@ userRouter.post("/signin",async function(req,res){
 
 
 
-userRouter.get("/purchases",function(req,res){
+userRouter.get("/purchases",userMiddleware,async function(req,res){
+const userId = req.userId;
+const purchases = await purchaseModel.find({
+    userId
+});
     res.json({
-        message: "you are signed in"
+    purchases
     })
 })
 
